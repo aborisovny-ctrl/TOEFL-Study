@@ -20,7 +20,7 @@ function runChecks(src){
  for(const [range,size,expected] of [['bytes=0-1',10,[0,1]],['bytes=3-',10,[3,9]],['bytes=-4',10,[6,9]],['bytes=-20',10,[0,9]],['bytes=7-99',10,[7,9]],['bytes=10-',10,null],['bytes=5-3',10,null],['bytes=-0',10,null],['bytes=0-1,3-5',10,null],['bytes=0-1',0,null]]){const r=ranges(range,size);assert(JSON.stringify(r?[r.start,r.end]:null)===JSON.stringify(expected),'Bad byte range '+range)}
  const nodes=new Map();
  function node(k){if(!nodes.has(k))nodes.set(k,{innerHTML:'',textContent:'',value:'',dataset:{},classList:{toggle(){},add(){},remove(){}},setAttribute(){},querySelector(s){return node(k+'/'+s)},querySelectorAll(){return[]},addEventListener(){},replaceChildren(){},append(){},after(){},pause(){},showModal(){},close(){},remove(){},click(){this.onclick?.()}});return nodes.get(k)}
- const doc={querySelector:node,querySelectorAll:()=>[],addEventListener(){},createElement:()=>node('new'),body:node('body'),documentElement:{dataset:{version:'2.1.0'}}};
+ const doc={querySelector:node,querySelectorAll:()=>[],addEventListener(){},createElement:()=>node('new'),body:node('body'),documentElement:{dataset:{version:'2.2.0'}}};
  const storeMap=new Map();const store={getItem:k=>storeMap.get(k)||null,setItem:(k,v)=>storeMap.set(k,v)};
  const code=scripts.slice(0,5).map(p=>src[p]).join('\n')+
  '\nconst out={};out.course=$(\"#main\").innerHTML.includes(\"Курс английского\");lessonId=stageTopics(STAGES[0])[0].id;course();out.lesson=$(\"#main\").innerHTML.includes(\"lesson-answer\");$(\"#lesson-answer\").value=\"g\";$(\"#check-drill\").onclick();out.drill=$(\"#drill-feedback\").textContent.startsWith(\"Верно\");lessonId=null;go(\"practice\");out.practice=$(\"#main\").innerHTML.includes(\"practice-style\");const audioTask=PRACTICE.find(p=>p.level===\"A0\"&&p.audio);practiceStyle=\"study\";openTask(audioTask);out.audioStudy=$(\"#main\").innerHTML.includes(\"id=\\\"slow\\\"\");practiceStyle=\"test\";openTask(audioTask);out.audioTest=run.test&&!run.heard&&$(\"#main\").innerHTML.includes(\"id=\\\"taskbody\\\" hidden\")&&!$(\"#main\").innerHTML.includes(\"id=\\\"slow\\\"\");go(\"cards\");cardModule=String(STAGES[0].v);cardDirection=\"ru\";startCards();cards();out.reverse=$(\"#card-area\").innerHTML.includes(\"recall-input\");$(\"#recall-input\").value=TOPICS.find(t=>t.id===queue[pos]).title;$(\"#recall-check\").onclick();out.recall=flipped;go(\"sheet\");out.sheet=$(\"#main\").innerHTML.includes(\"Конспект\");go(\"progress\");out.progress=$(\"#main\").innerHTML.includes(\"Прогресс\");go(\"rules\");out.rules=$(\"#main\").innerHTML.includes(\"Официальный формат ETS\");const old=validate({mastered:{t1:true},reviews:{},quiz:{},practice:{}});out.migration=old.mastered.t1===true&&Object.keys(old.drafts).length===0;const sample=PRACTICE.find(p=>p.type===\"write\");old.drafts[sample.id]=\"\";const rt=validate(JSON.parse(JSON.stringify(old)));out.draft=Object.hasOwn(rt.drafts,sample.id)&&rt.drafts[sample.id]===\"\";const p=PRACTICE.find(p=>p.id===\"y1\");out.cloze=correctTaskAnswer(p,\"frequent able\")&&correctTaskAnswer(p,\"quent reliable\")&&!correctTaskAnswer(p,\"frequent wrong\");out.beginnerDrills=Object.keys(BEGINNER_DRILLS).length===26;return out;';
@@ -28,7 +28,32 @@ function runChecks(src){
  for(const [k,v] of Object.entries(out))assert(v,'UI/logic check failed: '+k);
  const cacheAssets=JSON.parse(src['sw.js'].match(/const ASSETS=(\[[^\n]+\]);/)[1]);
  for(const p of PRACTICE.filter(p=>p.file))assert(cacheAssets.includes('./'+p.file),'Missing audio asset '+p.id);
- assert(src['index.html'].includes('data-version="2.1.0"')&&src['sw.js'].includes('toefl-study-v2.1.0'),'Version/cache mismatch');
- return {cards:TOPICS.length,vocabulary:TOPICS.filter(t=>t.id.startsWith('v')).length,lessons:TOPICS.filter(t=>t.id.startsWith('l')).length,practice:PRACTICE.length,uiChecks:Object.keys(out),rangeChecks:10,syntax:scripts.length,assets:cacheAssets.length};
+ assert(src['index.html'].includes('data-version="2.2.0"')&&src['sw.js'].includes('toefl-study-v2.2.0'),'Version/cache mismatch');
+
+ // Targeted v2.2 audio and learning regression checks. Browser APIs are mocked.
+ const app=src['app.js'];
+ const cut=(name,next)=>app.slice(app.indexOf('function '+name+'('),app.indexOf(next,app.indexOf('function '+name+'(')));
+ const speech=app.slice(app.indexOf('let speechGeneration='),app.indexOf('function quiz'));
+ const synth={cancel(){},getVoices(){return [{lang:'ru-RU',name:'Russian'},{lang:'en-US',name:'Enhanced',localService:true},{lang:'en-GB',name:'English'}]},speak(u){this.calls.push(u)},calls:[]};
+ const speechApi=new Function('window','speechSynthesis','SpeechSynthesisUtterance','alert',speech+'\nfunction stopSpeech(){speechGeneration++;speechSynthesis.cancel()}\nreturn {englishVoice,audioSegments,speak,stopSpeech};')({speechSynthesis:synth},synth,function(t){this.text=t},()=>{});
+ assert(speechApi.englishVoice(synth.getVoices()).name==='Enhanced','English voice preference');
+ const turns=speechApi.audioSegments('Student: Hello. Assistant: Hi. Student: Thanks.');
+ assert(turns.length===3&&turns[0].voice===turns[2].voice&&turns[1].voice!==turns[0].voice,'Dialogue roles');
+ speechApi.speak('Student: Hello. Assistant: Hi.');speechApi.stopSpeech();synth.calls[0].onend();assert(synth.calls.length===1,'Cancelled speech must not resume');
+ const audio={pause(){},play(){this.played=true;return Promise.resolve()},currentTime:4,playbackRate:1},task={audio:'test'},status={};
+ new Function('$','window','pi','speak','let speechGeneration=0,audioRequest=0;'+cut('playStudyAudio','function playTestAudio')+';playStudyAudio(pi,.75)')(s=>s==='#taskaudio'?audio:status,{},task,()=>{throw Error('unexpected synthesis')});
+ assert(audio.played&&audio.currentTime===0&&audio.playbackRate===.75,'Packaged slowed playback');
+ const r={heard:false},button={disabled:false},body={hidden:true};let finish,fail;
+ new Function('$','run','pi','speak',cut('playTestAudio','function selfReviewMarkup')+';playTestAudio(pi,run)')(s=>({'#natural':button,'#audio-status':status,'#taskbody':body}[s]||null),r,task,(t,rate,d,f)=>{finish=d;fail=f});
+ assert(button.disabled&&!r.heard&&body.hidden,'Test remains locked during playback');finish();fail();assert(r.heard&&!body.hidden&&button.disabled,'Test playback settles once');
+ const draftState={drafts:{p:'old'},practice:{p:{draft:'previous'}}};
+ const fresh=new Function('state','practiceStyle','p','cleanup','showTask','window','shuffle','let pi,run;'+cut('openTask','const normalize')+';openTask(p);return run;')(draftState,'test',{id:'p'},()=>{},()=>{},{scrollTo(){}},x=>x);
+ assert(fresh.test&&fresh.draft==='','Test mode must not expose previous drafts');
+ assert(['A0','A1','A2'].every(l=>PRACTICE.filter(p=>p.level===l&&p.id.startsWith('sound-')).length===4),'Beginner listening coverage');
+ assert(src['course-ui.js'].includes('id="stagelistening"'),'Listening course route');
+ assert(app.includes('!chunks.some(c=>c.size>0)')&&app.includes('recorder.onerror='),'Recording guards');
+ assert(app.includes('request!==audioRequest')&&app.includes('Текст записи (после прослушивания)'),'Audio error and transcript guards');
+ assert(app.includes('Четыре навыка')&&app.includes('Нет заданий по этим фильтрам.'),'Progress and empty state');
+ return {targetedAudioLearningChecks:12,cards:TOPICS.length,vocabulary:TOPICS.filter(t=>t.id.startsWith('v')).length,lessons:TOPICS.filter(t=>t.id.startsWith('l')).length,practice:PRACTICE.length,uiChecks:Object.keys(out),rangeChecks:10,syntax:scripts.length,assets:cacheAssets.length};
 }
 if(typeof module!=='undefined'&&require.main===module){const fs=require('node:fs'),path=require('node:path');const names=['data.js','foundation.js','practice-bank.js','course-ui.js','app.js','sw.js','index.html'];const src=Object.fromEntries(names.map(name=>[name,fs.readFileSync(path.join(__dirname,name),'utf8')]));console.log(JSON.stringify(runChecks(src),null,2));}

@@ -1,5 +1,5 @@
-const CACHE="toefl-study-v2.2.0";
-const ASSETS=["./","./index.html","./app.js","./data.js","./foundation.js","./practice-bank.js","./course-ui.js","./manifest.webmanifest","./icon-192.png","./icon-512.png","./p10.mp3","./p11.mp3","./p12.mp3","./p13.mp3","./p19.mp3","./p20.mp3","./p21.mp3","./p22.mp3","./p7.mp3","./p8.mp3","./p9.mp3"];
+const CACHE="toefl-study-v2.3.0";
+const ASSETS=["./","./index.html","./app.js","./data.js","./foundation.js","./practice-bank.js","./course-ui.js","./manifest.webmanifest","./icon-192.png","./icon-512.png"];
 // Single-byte-range support, including the suffix requests used by some media players.
 function parseByteRange(range,size){
  const m=/^bytes=(\d*)-(\d*)$/i.exec(String(range).trim());

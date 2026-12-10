@@ -1,13 +1,19 @@
-# TOEFL Study 2026 — English from zero / EN–RU
-Version 2.0.0. Independent Russian-English learning app. Guided A0–C1 course, informal placement check, sequential lessons, mixed level reviews, adjustable daily plan, original practice in all four skills and all 12 current TOEFL task types at B1–C1. Existing v1 progress key and IDs preserved.
+# TOEFL Study 2026 — English from zero (Russian / English)
+Version 2.1.0. Independent study companion. 83 guided A0–C1 lessons, 500 bilingual vocabulary entries, 49 original study cards (632 cards with associated quizzes), 26 additional beginner typed-answer drills, and 106 practice tasks. All 12 current TOEFL task types at B1, B2 and C1. 
 
-Open https://aborisovny-ctrl.github.io/TOEFL-Study/ in Safari. On iPhone: Share → Add to Home Screen. To update, open online and tap Обновить. Local JSON backup is in Прогресс; course preferences are local and not part of that backup.
+## Use
+Open https://aborisovny-ctrl.github.io/TOEFL-Study/ in Safari. On iPhone use Share → Add to Home Screen. To update, open online and tap Обновить. Progress is saved locally, including unfinished written drafts. Export a JSON backup from Прогресс. Course preferences are local and not part of the backup.
 
-This is a starter curriculum, not a complete CEFR course, official ETS test, or validated score predictor. Add extensive reading, listening, guided lessons, real conversations and official practice. Audio uses original packaged synthetic MP3s and device speech synthesis for new exercises; available voices and offline speech vary. Recording is session-only. Writing/speaking use self-review or text feedback from ChatGPT; no official scores. Timers are illustrative.
+Курс: sequential lessons and informal placement; Карточки: recall and spaced repetition, including Russian → English; Практика: study or no-hints mode, one playback in no-hints mode, open responses with self-review checklists. Existing IDs and progress key are preserved.
 
-References:
-- https://www.ets.org/toefl/test-takers/ibt/about/content.html?version=after-jan-2026
-- https://www.ets.org/toefl/institutions/ibt/score-scale-update.html
-- https://www.ets.org/toefl/test-takers/ibt/prepare.html
-- https://support.cambridgeenglish.org/hc/en-gb/articles/202838506-Guided-learning-hours
-- https://learnenglish.britishcouncil.org/
+## Scope and limitations
+Original materials, not an official ETS test or a validated CEFR course. Learn beyond this starter curriculum using extensive listening, reading, conversation and guided lessons. Original packaged MP3s and device speech synthesis are used; available voices and offline speech vary. Recordings are session-only. Writing/speaking use self-assessment or text feedback through ChatGPT, not an official score. No-hints mode is not a full-length adaptive exam simulator.
+
+## Sources
+- TOEFL format: https://www.ets.org/toefl/test-takers/ibt/about/content.html?version=after-jan-2026
+- Official full-length practice, audio, and rubrics: https://www.ets.org/toefl/teachers-advisors-agents/ibt/teaching/preparing-students.html?version=after-jan-2026
+- Guided learning hours: https://support.cambridgeenglish.org/hc/en-gb/articles/202838506-Guided-learning-hours
+- Additional English: https://learnenglish.britishcouncil.org/
+
+## Regression checks
+Run `node test-study.js` using Node.js 18 or later. Checks validate data structures, answer keys, cloze lengths, sentence token ordering, progress migration, core UI rendering and offline byte ranges. Actual iPhone/Safari audio and recording still require on-device testing.

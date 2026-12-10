@@ -1,13 +1,13 @@
-# TOEFL Study 2026 — EN / RU
-Independent mobile-first study companion modeled on REG Study: Russian explanations and English practice. 49 cards with 49 application quizzes, 22 original tasks across all 12 revised task types.
+# TOEFL Study 2026 — English from zero / EN–RU
+Version 2.0.0. Independent Russian-English learning app. Guided A0–C1 course, informal placement check, sequential lessons, mixed level reviews, adjustable daily plan, original practice in all four skills and all 12 current TOEFL task types at B1–C1. Existing v1 progress key and IDs preserved.
 
-## Publish on GitHub Pages
-1. Create a separate public repository named TOEFL-Study. Do not replace REG Study.
-2. Extract the ZIP and upload all files and the audio directory to the repository root. Commit to main.
-3. Settings → Pages → Deploy from a branch → main → / (root) → Save. Open the URL GitHub displays.
-4. Open the URL in iPhone Safari → Share → Add to Home Screen.
-5. After the offline cache has installed, the app works offline. Recording requires browser support and permission; ChatGPT and ETS links need internet.
+Open https://aborisovny-ctrl.github.io/TOEFL-Study/ in Safari. On iPhone: Share → Add to Home Screen. To update, open online and tap Обновить. Local JSON backup is in Прогресс; course preferences are local and not part of that backup.
 
-Progress is stored locally; use JSON export/import. Microphone recordings are session-only. Audio is synthetic; practice timers are illustrative, not an exact exam simulation. Open answers use self-review or text feedback via ChatGPT, not official scores. Leaving unfinished tasks discards unsaved work. To update files, increment CACHE and the app version.
+This is a starter curriculum, not a complete CEFR course, official ETS test, or validated score predictor. Add extensive reading, listening, guided lessons, real conversations and official practice. Audio uses original packaged synthetic MP3s and device speech synthesis for new exercises; available voices and offline speech vary. Recording is session-only. Writing/speaking use self-review or text feedback from ChatGPT; no official scores. Timers are illustrative.
 
-Official format: https://www.ets.org/toefl/test-takers/ibt/about/content.html?version=after-jan-2026
+References:
+- https://www.ets.org/toefl/test-takers/ibt/about/content.html?version=after-jan-2026
+- https://www.ets.org/toefl/institutions/ibt/score-scale-update.html
+- https://www.ets.org/toefl/test-takers/ibt/prepare.html
+- https://support.cambridgeenglish.org/hc/en-gb/articles/202838506-Guided-learning-hours
+- https://learnenglish.britishcouncil.org/

@@ -1,4 +1,4 @@
-const CACHE="toefl-study-v2.3.0";
+const CACHE="toefl-study-v2.4.0";
 const ASSETS=["./","./index.html","./app.js","./data.js","./foundation.js","./practice-bank.js","./course-ui.js","./manifest.webmanifest","./icon-192.png","./icon-512.png"];
 // Single-byte-range support, including the suffix requests used by some media players.
 function parseByteRange(range,size){
